@@ -1,0 +1,21 @@
+[package]
+name = "app"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+cube-core.workspace = true
+solver.workspace = true
+vision.workspace = true
+
+# Generates the JS <-> WASM glue (the role embind plays in Emscripten).
+wasm-bindgen = "0.2"
+# Routes Rust panics to console.error instead of an opaque "unreachable".
+console_error_panic_hook = "0.1"
+
+# Bindings to browser APIs, generated from WebIDL. Every interface is behind
+# a feature so that unused ones cost no compile time.
+[dependencies.web-sys]
+version = "0.3"
+features = ["Window", "Document", "Element", "EventTarget", "console"]
