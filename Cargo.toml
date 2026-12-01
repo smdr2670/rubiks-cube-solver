@@ -1,0 +1,16 @@
+[workspace]
+resolver = "3"
+members = ["crates/cube-core", "crates/solver", "crates/vision", "crates/app"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[workspace.dependencies]
+cube-core = { path = "crates/cube-core" }
+solver = { path = "crates/solver" }
+vision = { path = "crates/vision" }
+
+[profile.release]
+lto = true
