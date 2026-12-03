@@ -81,76 +81,28 @@ impl Move {
         match self {
             Move {
                 face: Face::U,
-                turn: Turn::Cw,
-            } => Move::new(Face::U, Turn::Ccw),
-            Move {
-                face: Face::U,
-                turn: Turn::Half,
-            } => Move::new(Face::U, Turn::Half),
-            Move {
-                face: Face::U,
-                turn: Turn::Ccw,
-            } => Move::new(Face::U, Turn::Cw),
+                turn,
+            } => Move::new(Face::U, turn.inverse()),
             Move {
                 face: Face::R,
-                turn: Turn::Cw,
-            } => Move::new(Face::R, Turn::Ccw),
-            Move {
-                face: Face::R,
-                turn: Turn::Half,
-            } => Move::new(Face::R, Turn::Half),
-            Move {
-                face: Face::R,
-                turn: Turn::Ccw,
-            } => Move::new(Face::R, Turn::Cw),
+                turn,
+            } => Move::new(Face::R, turn.inverse()),
             Move {
                 face: Face::F,
-                turn: Turn::Cw,
-            } => Move::new(Face::F, Turn::Ccw),
-            Move {
-                face: Face::F,
-                turn: Turn::Half,
-            } => Move::new(Face::F, Turn::Half),
-            Move {
-                face: Face::F,
-                turn: Turn::Ccw,
-            } => Move::new(Face::F, Turn::Cw),
+                turn,
+            } => Move::new(Face::F, turn.inverse()),
             Move {
                 face: Face::D,
-                turn: Turn::Cw,
-            } => Move::new(Face::D, Turn::Ccw),
-            Move {
-                face: Face::D,
-                turn: Turn::Half,
-            } => Move::new(Face::D, Turn::Half),
-            Move {
-                face: Face::D,
-                turn: Turn::Ccw,
-            } => Move::new(Face::D, Turn::Cw),
+                turn,
+            } => Move::new(Face::D, turn.inverse()),
             Move {
                 face: Face::L,
-                turn: Turn::Cw,
-            } => Move::new(Face::L, Turn::Ccw),
-            Move {
-                face: Face::L,
-                turn: Turn::Half,
-            } => Move::new(Face::L, Turn::Half),
-            Move {
-                face: Face::L,
-                turn: Turn::Ccw,
-            } => Move::new(Face::L, Turn::Cw),
+                turn,
+            } => Move::new(Face::L, turn.inverse()),
             Move {
                 face: Face::B,
-                turn: Turn::Cw,
-            } => Move::new(Face::B, Turn::Ccw),
-            Move {
-                face: Face::B,
-                turn: Turn::Half,
-            } => Move::new(Face::B, Turn::Half),
-            Move {
-                face: Face::B,
-                turn: Turn::Ccw,
-            } => Move::new(Face::B, Turn::Cw),
+                turn,
+            } => Move::new(Face::B, turn.inverse()),
         }
     }
 }
@@ -160,82 +112,17 @@ impl fmt::Display for Move {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             Move {
-                face: Face::U,
+                face,
                 turn: Turn::Cw,
-            } => write!(f, "U"),
+            } => write!(f, "{face}"),
             Move {
-                face: Face::U,
+                face,
                 turn: Turn::Half,
-            } => write!(f, "U2"),
+            } => write!(f, "{face}2"),
             Move {
-                face: Face::U,
+                face,
                 turn: Turn::Ccw,
-            } => write!(f, "U'"),
-            //
-            Move {
-                face: Face::R,
-                turn: Turn::Cw,
-            } => write!(f, "R"),
-            Move {
-                face: Face::R,
-                turn: Turn::Half,
-            } => write!(f, "R2"),
-            Move {
-                face: Face::R,
-                turn: Turn::Ccw,
-            } => write!(f, "R'"),
-            //
-            Move {
-                face: Face::F,
-                turn: Turn::Cw,
-            } => write!(f, "F"),
-            Move {
-                face: Face::F,
-                turn: Turn::Half,
-            } => write!(f, "F2"),
-            Move {
-                face: Face::F,
-                turn: Turn::Ccw,
-            } => write!(f, "F'"),
-            //
-            Move {
-                face: Face::D,
-                turn: Turn::Cw,
-            } => write!(f, "D"),
-            Move {
-                face: Face::D,
-                turn: Turn::Half,
-            } => write!(f, "D2"),
-            Move {
-                face: Face::D,
-                turn: Turn::Ccw,
-            } => write!(f, "D'"),
-            //
-            Move {
-                face: Face::L,
-                turn: Turn::Cw,
-            } => write!(f, "L"),
-            Move {
-                face: Face::L,
-                turn: Turn::Half,
-            } => write!(f, "L2"),
-            Move {
-                face: Face::L,
-                turn: Turn::Ccw,
-            } => write!(f, "L'"),
-            //
-            Move {
-                face: Face::B,
-                turn: Turn::Cw,
-            } => write!(f, "B"),
-            Move {
-                face: Face::B,
-                turn: Turn::Half,
-            } => write!(f, "B2"),
-            Move {
-                face: Face::B,
-                turn: Turn::Ccw,
-            } => write!(f, "B'"),
+            } => write!(f, "{face}'"),
         }
     }
 }
