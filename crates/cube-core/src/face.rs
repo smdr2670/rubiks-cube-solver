@@ -1,5 +1,5 @@
-//! Part A: the six faces. A `Face` doubles as a colour: "the colour U" means
-//! the colour of the centre sticker of the U face.
+//! The six faces. A `Face` doubles as a colour: "the colour U" means the
+//! colour of the centre sticker of the U face.
 
 use std::error::Error;
 use std::fmt;
@@ -41,14 +41,14 @@ impl Face {
 /// Prints the single letter, e.g. `F`.
 impl fmt::Display for Face {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        match self {
-            Face::U => write!(f, "U"),
-            Face::R => write!(f, "R"),
-            Face::F => write!(f, "F"),
-            Face::D => write!(f, "D"),
-            Face::L => write!(f, "L"),
-            Face::B => write!(f, "B"),
-        }
+        f.write_str(match self {
+            Face::U => "U",
+            Face::R => "R",
+            Face::F => "F",
+            Face::D => "D",
+            Face::L => "L",
+            Face::B => "B",
+        })
     }
 }
 
@@ -69,10 +69,9 @@ impl TryFrom<char> for Face {
     }
 }
 
-/// The message must contain the offending character.
 impl fmt::Display for UnknownFace {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(f, "Unknown letter '{}'", self.0)
+        write!(f, "unknown face {:?}, expected one of URFDLB", self.0)
     }
 }
 

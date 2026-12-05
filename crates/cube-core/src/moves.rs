@@ -1,5 +1,4 @@
-//! Part A: face turns and move sequences in the usual notation
-//! (`R`, `R2`, `R'`).
+//! Face turns and move sequences in the usual notation (`R`, `R2`, `R'`).
 
 use std::error::Error;
 use std::fmt;
@@ -29,6 +28,15 @@ impl Turn {
             Turn::Cw => Turn::Ccw,
             Turn::Half => Turn::Half,
             Turn::Ccw => Turn::Cw,
+        }
+    }
+
+    /// How many clockwise quarter turns add up to this turn.
+    pub(crate) const fn quarter_turns(self) -> u8 {
+        match self {
+            Turn::Cw => 1,
+            Turn::Half => 2,
+            Turn::Ccw => 3,
         }
     }
 }
@@ -78,52 +86,19 @@ impl Move {
     /// The move that undoes this one.
     #[must_use]
     pub const fn inverse(self) -> Move {
-        match self {
-            Move {
-                face: Face::U,
-                turn,
-            } => Move::new(Face::U, turn.inverse()),
-            Move {
-                face: Face::R,
-                turn,
-            } => Move::new(Face::R, turn.inverse()),
-            Move {
-                face: Face::F,
-                turn,
-            } => Move::new(Face::F, turn.inverse()),
-            Move {
-                face: Face::D,
-                turn,
-            } => Move::new(Face::D, turn.inverse()),
-            Move {
-                face: Face::L,
-                turn,
-            } => Move::new(Face::L, turn.inverse()),
-            Move {
-                face: Face::B,
-                turn,
-            } => Move::new(Face::B, turn.inverse()),
-        }
+        Move::new(self.face, self.turn.inverse())
     }
 }
 
 /// Prints `R`, `R2` or `R'`.
 impl fmt::Display for Move {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        match self {
-            Move {
-                face,
-                turn: Turn::Cw,
-            } => write!(f, "{face}"),
-            Move {
-                face,
-                turn: Turn::Half,
-            } => write!(f, "{face}2"),
-            Move {
-                face,
-                turn: Turn::Ccw,
-            } => write!(f, "{face}'"),
-        }
+        let suffix = match self.turn {
+            Turn::Cw => "",
+            Turn::Half => "2",
+            Turn::Ccw => "'",
+        };
+        write!(f, "{}{suffix}", self.face)
     }
 }
 
@@ -134,16 +109,16 @@ pub enum ParseMoveError {
     Empty,
     /// The first character is not one of `URFDLB`.
     UnknownFace(char),
-    /// Everything after the face letter, when it is not ``, `2` or `'`.
+    /// The text after the face letter, when it is neither empty, `2` nor `'`.
     BadSuffix(String),
 }
 
 impl fmt::Display for ParseMoveError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            Self::Empty => write!(f, "Empty string"),
-            Self::UnknownFace(c) => write!(f, "Character {c} is not one of `URFDLB`"),
-            Self::BadSuffix(s) => write!(f, "Bad suffix: {s}"),
+            Self::Empty => f.write_str("empty move"),
+            Self::UnknownFace(c) => write!(f, "unknown face {c:?}, expected one of URFDLB"),
+            Self::BadSuffix(s) => write!(f, "unknown turn suffix {s:?}"),
         }
     }
 }
@@ -156,19 +131,15 @@ impl FromStr for Move {
 
     fn from_str(s: &str) -> Result<Move, ParseMoveError> {
         let mut chars = s.chars();
-        // 1. Parse the first character (Face)
         let first = chars.next().ok_or(ParseMoveError::Empty)?;
         let face = Face::try_from(first).map_err(|_| ParseMoveError::UnknownFace(first))?;
-
-        // 2. Parse the rest of the string (Turn suffix)
         let turn = match chars.as_str() {
             "" => Turn::Cw,
-            "'" => Turn::Ccw,
             "2" => Turn::Half,
-            other => return Err(ParseMoveError::BadSuffix(other.to_string())),
+            "'" => Turn::Ccw,
+            other => return Err(ParseMoveError::BadSuffix(other.to_owned())),
         };
-
-        Ok(Move { face, turn })
+        Ok(Move::new(face, turn))
     }
 }
 
@@ -180,11 +151,12 @@ pub struct ParseMovesError {
     pub cause: ParseMoveError,
 }
 
-/// Says which move is wrong. It does not repeat the cause's message; that is
-/// what `source` is for.
+/// Says which move is wrong, counting from one. The reason is left to
+/// [`source`](Error::source), so that printing the whole chain does not say
+/// it twice.
 impl fmt::Display for ParseMovesError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(f, "Wrong move on position {}", self.position)
+        write!(f, "move {} is not valid", self.position + 1)
     }
 }
 
@@ -196,11 +168,16 @@ impl Error for ParseMovesError {
 
 /// Parses moves separated by any amount of whitespace. An empty or blank
 /// string is the empty sequence.
+///
+/// # Errors
+///
+/// Returns the position and cause of the first move that does not parse.
 pub fn parse_moves(s: &str) -> Result<Vec<Move>, ParseMovesError> {
-    s.split_ascii_whitespace()
+    s.split_whitespace()
         .enumerate()
         .map(|(position, m)| {
-            Move::from_str(m.trim()).map_err(|cause| ParseMovesError { position, cause })
+            m.parse()
+                .map_err(|cause| ParseMovesError { position, cause })
         })
         .collect()
 }
@@ -218,9 +195,5 @@ pub fn format_moves(moves: &[Move]) -> String {
 /// The sequence that undoes `moves`.
 #[must_use]
 pub fn invert_moves(moves: &[Move]) -> Vec<Move> {
-    moves
-        .iter()
-        .map(|m| m.inverse())
-        .rev()
-        .collect::<Vec<Move>>()
+    moves.iter().rev().map(|m| m.inverse()).collect()
 }
