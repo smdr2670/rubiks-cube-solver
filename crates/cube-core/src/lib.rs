@@ -23,7 +23,7 @@ mod face;
 mod facelet;
 mod moves;
 
-pub use cubie::{CubeError, CubieCube};
+pub use cubie::{Corner, CubeError, CubieCube, Edge};
 pub use face::{Face, UnknownFace};
 pub use facelet::{FaceletCube, ParseFaceletError};
 pub use moves::{

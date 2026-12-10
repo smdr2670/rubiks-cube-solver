@@ -12,5 +12,10 @@ cube-core = { path = "crates/cube-core" }
 solver = { path = "crates/solver" }
 vision = { path = "crates/vision" }
 
+# The solver's tests search millions of positions, which takes about ten
+# times as long without optimisation. Level 1 still steps well in a debugger.
+[profile.dev]
+opt-level = 1
+
 [profile.release]
 lto = true

@@ -17,9 +17,11 @@ use Corner::{DBL, DFR, DLF, DRB, UBR, UFL, ULB, URF};
 use Edge::{BL, BR, DB, DF, DL, DR, FL, FR, UB, UF, UL, UR};
 
 /// A corner piece, or the slot it occupies on a solved cube.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+///
+/// `corner as usize` is its position in [`Corner::ALL`].
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
 #[allow(clippy::upper_case_acronyms)] // the names every cube text uses
-enum Corner {
+pub enum Corner {
     URF,
     UFL,
     ULB,
@@ -31,12 +33,16 @@ enum Corner {
 }
 
 impl Corner {
-    const ALL: [Corner; 8] = [URF, UFL, ULB, UBR, DFR, DLF, DBL, DRB];
+    /// All corners in slot order, which is also their order on a solved cube.
+    pub const ALL: [Corner; 8] = [URF, UFL, ULB, UBR, DFR, DLF, DBL, DRB];
 }
 
 /// An edge piece, or the slot it occupies on a solved cube.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
-enum Edge {
+///
+/// `edge as usize` is its position in [`Edge::ALL`]. The last four are the
+/// edges of the middle layer between U and D.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub enum Edge {
     UR,
     UF,
     UL,
@@ -52,7 +58,8 @@ enum Edge {
 }
 
 impl Edge {
-    const ALL: [Edge; 12] = [UR, UF, UL, UB, DR, DF, DL, DB, FR, FL, BL, BR];
+    /// All edges in slot order, which is also their order on a solved cube.
+    pub const ALL: [Edge; 12] = [UR, UF, UL, UB, DR, DF, DL, DB, FR, FL, BL, BR];
 }
 
 /// A sticker position: a face and an index into its nine stickers.
@@ -143,7 +150,8 @@ const TURNS: [CubieCube; 6] = [
 ///
 /// The fields are private so that this always holds: the only ways to get a
 /// `CubieCube` are [`SOLVED`](Self::SOLVED), [`apply`](Self::apply) and the
-/// checked conversion from a [`FaceletCube`].
+/// checked conversion from a [`FaceletCube`]. The pieces can be read, but not
+/// written.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub struct CubieCube {
     /// The piece in each corner slot.
@@ -184,6 +192,32 @@ impl CubieCube {
     #[must_use]
     pub fn is_solved(&self) -> bool {
         *self == CubieCube::SOLVED
+    }
+
+    /// The piece in each corner slot, in [`Corner::ALL`] order.
+    #[must_use]
+    pub const fn corner_permutation(&self) -> [Corner; 8] {
+        self.corner_permutation
+    }
+
+    /// The twist of the piece in each corner slot: how many places clockwise
+    /// its U/D sticker sits from the slot's U/D sticker (0, 1 or 2).
+    #[must_use]
+    pub const fn corner_orientation(&self) -> [u8; 8] {
+        self.corner_orientation
+    }
+
+    /// The piece in each edge slot, in [`Edge::ALL`] order.
+    #[must_use]
+    pub const fn edge_permutation(&self) -> [Edge; 12] {
+        self.edge_permutation
+    }
+
+    /// The flip of the piece in each edge slot: 1 if its two stickers are
+    /// exchanged relative to the slot's, else 0.
+    #[must_use]
+    pub const fn edge_orientation(&self) -> [u8; 12] {
+        self.edge_orientation
     }
 
     /// Moves the pieces as `turn` says. Rotations add up: a piece that is
