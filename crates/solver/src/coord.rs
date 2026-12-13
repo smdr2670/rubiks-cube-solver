@@ -4,6 +4,19 @@
 //! numbers, each of which describes one aspect of the cube and is 0 when that
 //! aspect is solved. Three of them describe how far a cube is from the
 //! subgroup that phase 1 aims for, three more describe a cube inside it.
+//!
+//! | Coordinate          | Aspect                           | Values |
+//! |---------------------|----------------------------------|--------|
+//! | [`twist`]           | twist of every corner            | 2187   |
+//! | [`flip`]            | flip of every edge               | 2048   |
+//! | [`slice`](fn@slice) | where the middle-layer edges are | 495    |
+//! | [`corner_perm`]     | order of the corners             | 40320  |
+//! | [`ud_edge_perm`]    | order of the U and D layer edges | 40320  |
+//! | [`slice_perm`]      | order of the middle-layer edges  | 24     |
+//!
+//! A cube is in the subgroup when the first three are 0 and solved when all
+//! six are. Each one has the property that makes a lookup table possible:
+//! its value after a move depends only on its value before.
 
 use cube_core::{CubieCube, Edge};
 
@@ -11,7 +24,7 @@ use cube_core::{CubieCube, Edge};
 pub(crate) const TWISTS: usize = 2187;
 /// Number of values of [`flip`]: 2^11.
 pub(crate) const FLIPS: usize = 2048;
-/// Number of values of [`slice`]: 12 choose 4.
+/// Number of values of [`slice`](fn@slice): 12 choose 4.
 pub(crate) const SLICES: usize = 495;
 /// Number of values of [`corner_perm`]: 8!.
 pub(crate) const CORNER_PERMS: usize = 40320;
@@ -20,132 +33,93 @@ pub(crate) const UD_EDGE_PERMS: usize = 40320;
 /// Number of values of [`slice_perm`]: 4!.
 pub(crate) const SLICE_PERMS: usize = 24;
 
-/// combination count n choose k
-fn combinations_count(n: usize, k: usize) -> usize {
-    if k > n {
-        return 0;
-    }
-    let k = k.min(n - k);
-    let mut res = 1;
-    for i in 0..k {
-        res = res * (n - i) / (i + 1);
-    }
-    res
-}
-
-/// Calculates the 0-based lexicographical rank of a full permutation.
-/// `perm`: slice containing a permutation of `0..n`
-fn permutation_rank(perm: &[u8]) -> usize {
-    let n = perm.len();
-    let mut rank: usize = 0;
-
-    // Precompute factorials up to (n - 1)!
-    let mut fact = vec![1_usize; n];
-    for i in 1..n {
-        fact[i] = fact[i - 1] * (i as usize);
-    }
-
-    for i in 0..n {
-        // Count how many elements to the right are smaller than perm[i]
-        let mut smaller_right = 0;
-        for j in (i + 1)..n {
-            if perm[j] < perm[i] {
-                smaller_right += 1;
-            }
-        }
-        rank += smaller_right * fact[n - 1 - i];
-    }
-
-    rank
-}
-
-fn combination_rank_dual(n: usize, combo: &[usize]) -> usize {
-    let k = combo.len() as usize;
-    combo
-        .iter()
-        .enumerate()
-        .map(|(i, &c)| combinations_count(n - 1 - c, k - i))
-        .sum()
-}
-
 /// The twists of the first seven corners, read as a base-3 number. The eighth
 /// follows from the others, because all twists add up to a multiple of 3.
+///
+/// After R the twists are `[2, 0, 0, 1, 1, 0, 0, 2]`, which reads as
+/// 2001100 in base 3: 1494.
 pub(crate) fn twist(cube: &CubieCube) -> usize {
-    cube.corner_orientation()
+    cube.corner_orientation()[..7]
         .iter()
-        .enumerate()
-        .take(7)
-        .map(|(i, u)| 3usize.pow((6 - i) as u32) * (*u as usize))
-        .sum()
+        .fold(0, |number, &twist| number * 3 + usize::from(twist))
 }
 
 /// The flips of the first eleven edges, read as a base-2 number. The twelfth
 /// follows from the others, because all flips add up to an even number.
+///
+/// After F the flips are `[0, 1, 0, 0, 0, 1, 0, 0, 1, 1, 0, 0]`, which reads
+/// as 01000100110 in base 2: 550.
 pub(crate) fn flip(cube: &CubieCube) -> usize {
-    cube.edge_orientation()
+    cube.edge_orientation()[..11]
         .iter()
-        .enumerate()
-        .take(11)
-        .map(|(i, u)| (*u as usize) << (10 - i))
-        .sum()
+        .fold(0, |number, &flip| number * 2 + usize::from(flip))
 }
 
 /// Which four slots hold the edges of the middle layer (FR, FL, BL, BR), no
 /// matter in which order: the rank of that set of slots among all 495 sets
 /// of four. It is 0 when the four are in their own layer.
+///
+/// After R they are in slots 0, 4, 9 and 10, which gives
+/// C(1, 1) + C(2, 2) + C(7, 3) + C(11, 4) = 1 + 1 + 35 + 330 = 367.
 pub(crate) fn slice(cube: &CubieCube) -> usize {
-    let x: Vec<usize> = cube
-        .edge_permutation()
-        .iter()
-        .enumerate()
-        .filter_map(|(i, e)| {
-            if *e == Edge::FR || *e == Edge::FL || *e == Edge::BL || *e == Edge::BR {
-                Some(i)
-            } else {
-                None
-            }
-        })
-        .collect();
-    combination_rank_dual(12, x.as_slice())
+    let mut rank = 0;
+    let mut found = 0;
+    // From the last slot to the first: the k-th middle-layer edge that turns
+    // up, in slot s, adds C(11 - s, k).
+    for (slot, &edge) in cube.edge_permutation().iter().enumerate().rev() {
+        if is_middle_layer(edge) {
+            found += 1;
+            rank += combinations_count(11 - slot, found);
+        }
+    }
+    rank
 }
 
-/// The order of the eight corners.
+/// The order of the eight corners: the rank of the arrangement among all
+/// 40320, so that corners in their home slots give 0.
 pub(crate) fn corner_perm(cube: &CubieCube) -> usize {
-    let perm: Vec<u8> = cube.corner_permutation().iter().map(|s| *s as u8).collect();
-    permutation_rank(perm.as_slice())
+    permutation_rank(&cube.corner_permutation())
 }
 
 /// The order of the eight edges in the U and D layers. Only meaningful when
-/// [`slice`] is 0, so that these slots hold no edge of the middle layer.
+/// [`slice`](fn@slice) is 0, so that these slots hold no edge of the middle layer.
 pub(crate) fn ud_edge_perm(cube: &CubieCube) -> usize {
-    let x: Vec<u8> = cube.edge_permutation()
-        .iter()
-        .filter_map(|&e| {
-            if e == Edge::FR || e == Edge::FL || e == Edge::BL || e == Edge::BR {
-                None
-            } else {
-                Some(e as u8)
-            }
-        })
-        .collect();
-    permutation_rank(x.as_slice())
+    permutation_rank(&cube.edge_permutation()[..8])
 }
 
 /// The order of the four edges in the middle layer. Only meaningful when
-/// [`slice`] is 0.
+/// [`slice`](fn@slice) is 0.
 pub(crate) fn slice_perm(cube: &CubieCube) -> usize {
-    let x: Vec<u8> = cube
-        .edge_permutation()
-        .iter()
-        .filter_map(|&e| {
-            if e == Edge::FR || e == Edge::FL || e == Edge::BL || e == Edge::BR {
-                Some(e as u8)
-            } else {
-                None
-            }
-        })
-        .collect();
-    permutation_rank(x.as_slice())
+    permutation_rank(&cube.edge_permutation()[8..])
+}
+
+/// Whether an edge belongs in the layer between U and D.
+fn is_middle_layer(edge: Edge) -> bool {
+    matches!(edge, Edge::FR | Edge::FL | Edge::BL | Edge::BR)
+}
+
+/// The number of ways to pick `k` things out of `n`.
+fn combinations_count(n: usize, k: usize) -> usize {
+    if k > n {
+        return 0;
+    }
+    let k = k.min(n - k);
+    (0..k).fold(1, |count, i| count * (n - i) / (i + 1))
+}
+
+/// The position of an arrangement in the sorted list of all arrangements of
+/// the same items, so that the sorted arrangement has rank 0.
+///
+/// Only the order of the items matters, not their values: each item counts
+/// the smaller ones to its right, and the item at position `i` of `n` weighs
+/// `(n - 1 - i)!`.
+fn permutation_rank<T: Ord>(items: &[T]) -> usize {
+    let n = items.len();
+    items.iter().enumerate().fold(0, |rank, (i, item)| {
+        let smaller_right = items[i + 1..].iter().filter(|&other| other < item).count();
+        // Multiplying as we go builds up the factorial weights.
+        rank * (n - i) + smaller_right
+    })
 }
 
 #[cfg(test)]
