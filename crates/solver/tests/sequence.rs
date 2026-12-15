@@ -1,0 +1,47 @@
+//! The redundancy rules: which moves are not worth trying after which.
+
+use cube_core::Move;
+use solver::sequence::is_redundant;
+
+fn m(s: &str) -> Move {
+    s.parse().expect("test move must parse")
+}
+
+#[test]
+fn anything_may_come_first() {
+    assert!(Move::ALL.iter().all(|&next| !is_redundant(None, next)));
+}
+
+#[test]
+fn the_same_face_twice_is_redundant() {
+    assert!(is_redundant(Some(m("R")), m("R")));
+    assert!(is_redundant(Some(m("R2")), m("R'")));
+    assert!(is_redundant(Some(m("B'")), m("B2")));
+}
+
+#[test]
+fn opposite_faces_are_searched_in_one_order_only() {
+    for (first, second) in [("U", "D"), ("R2", "L'"), ("F'", "B2")] {
+        assert!(!is_redundant(Some(m(first)), m(second)));
+        assert!(is_redundant(Some(m(second)), m(first)));
+    }
+}
+
+#[test]
+fn neighbouring_faces_are_never_redundant() {
+    assert!(!is_redundant(Some(m("U")), m("R")));
+    assert!(!is_redundant(Some(m("L")), m("U")));
+    assert!(!is_redundant(Some(m("B2")), m("D'")));
+}
+
+#[test]
+fn twelve_or_fifteen_moves_remain_after_any_move() {
+    for previous in Move::ALL {
+        let remaining = Move::ALL
+            .iter()
+            .filter(|&&next| !is_redundant(Some(previous), next))
+            .count();
+        let expected = if (previous.face as usize) < 3 { 15 } else { 12 };
+        assert_eq!(remaining, expected, "after {previous}");
+    }
+}

@@ -20,15 +20,19 @@
 //! assert!(cube.apply_all(&solution).is_solved());
 //! # Ok::<(), Box<dyn std::error::Error>>(())
 //! ```
+//!
+//! Those two are all an application needs. The parts the two-phase solver is
+//! built from are public as well, so that they can be tested and explored on
+//! their own: [`coord`] turns aspects of a cube into numbers, [`tables`]
+//! looks up what moves do to those numbers, and [`sequence`] says which moves
+//! are worth trying after which.
 
-mod coord;
+pub mod coord;
+pub mod sequence;
+pub mod tables;
+
 mod optimal;
-mod sequence;
-mod tables;
 mod two_phase;
-
-#[cfg(test)]
-mod testing;
 
 pub use optimal::solve_optimal;
 pub use two_phase::Solver;
