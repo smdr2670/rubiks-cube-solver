@@ -18,12 +18,12 @@ The three pure crates build and test natively. Only `app` targets the browser.
 
 ## Milestones
 
-1. Toolchain and Pages deployment
-2. Cube model and moves
-3. Solver (naive search, then two-phase)
-4. Solver in the browser with a click-to-paint cube net
-5. Camera access and frame loop
-6. Guided scan, colour classification, parity check
-7. Automatic face detection
-8. Animated step-by-step guidance
-9. Stretch goals
+1. Toolchain and Pages deployment ✅
+2. Cube model and moves ✅
+3. Solver (naive search, then two-phase) ✅
+4. Solver in the browser with a click-to-paint cube net 🔜
+5. Camera access and frame loop 🔜
+6. Guided scan, colour classification, parity check 🔜
+7. Automatic face detection 🔜
+8. Animated step-by-step guidance 🔜
+9. Stretch goals 🔜
