@@ -29,20 +29,3 @@ pub use facelet::{FaceletCube, ParseFaceletError};
 pub use moves::{
     Move, ParseMoveError, ParseMovesError, Turn, format_moves, invert_moves, parse_moves,
 };
-
-/// Placeholder that proves the workspace wiring (app -> cube-core -> WASM).
-/// Delete it once the app uses the real cube model.
-#[must_use]
-pub fn wiring_check() -> &'static str {
-    "cube-core is linked"
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn wiring_check_returns_text() {
-        assert_ne!(wiring_check(), "");
-    }
-}
