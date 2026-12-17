@@ -9,7 +9,7 @@ use cube_core::{CubeError, Face, Move};
 #[test]
 fn colours_follow_the_usual_scheme() {
     let names = Face::ALL.map(colour);
-    assert_eq!(names, ["white", "red", "green", "yellow", "orange", "blue"]);
+    assert_eq!(names, ["white", "green", "orange", "yellow", "blue", "red"]);
 }
 
 #[test]
@@ -38,7 +38,7 @@ fn problems_name_numbers_and_colours() {
         "48 stickers left to paint."
     );
     let count = CubeError::ColourCount {
-        colour: Face::L,
+        colour: Face::F,
         count: 10,
     };
     assert_eq!(
