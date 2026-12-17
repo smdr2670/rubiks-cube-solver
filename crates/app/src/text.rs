@@ -10,11 +10,11 @@ use crate::editor::Problem;
 pub const fn colour(face: Face) -> &'static str {
     match face {
         Face::U => "white",
-        Face::R => "red",
-        Face::F => "green",
+        Face::R => "green",
+        Face::F => "orange",
         Face::D => "yellow",
-        Face::L => "orange",
-        Face::B => "blue",
+        Face::L => "blue",
+        Face::B => "red",
     }
 }
 
