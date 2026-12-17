@@ -5,23 +5,39 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Cube Solver</title>
     <link data-trunk rel="rust" />
-    <style>
-      body {
-        font-family: system-ui, sans-serif;
-        max-width: 40rem;
-        margin: 2rem auto;
-        padding: 0 1rem;
-      }
-      button {
-        font: inherit;
-        padding: 0.5rem 1rem;
-      }
-    </style>
+    <link data-trunk rel="css" href="style.css" />
   </head>
   <body>
     <h1>Cube Solver</h1>
-    <p id="status">Loading WASM…</p>
-    <button id="click-me">Call into Rust</button>
-    <p id="output"></p>
+    <p>
+      Hold your cube with white on top and green in front. Pick a colour, then
+      click the stickers that have it.
+    </p>
+
+    <div id="palette" role="group" aria-label="Colour to paint with"></div>
+
+    <!-- The app fills every face with nine buttons, in reading order. -->
+    <div id="net">
+      <div id="face-U" role="group" aria-label="Upper face"></div>
+      <div id="face-L" role="group" aria-label="Left face"></div>
+      <div id="face-F" role="group" aria-label="Front face"></div>
+      <div id="face-R" role="group" aria-label="Right face"></div>
+      <div id="face-B" role="group" aria-label="Back face"></div>
+      <div id="face-D" role="group" aria-label="Lower face"></div>
+    </div>
+
+    <div id="actions">
+      <button id="solve" disabled>Solve</button>
+      <button id="random">Random cube</button>
+      <button id="clear">Clear</button>
+    </div>
+
+    <p id="status" role="status">Loading…</p>
+    <ol id="solution"></ol>
+    <p id="legend">
+      A letter turns one face clockwise by a quarter: U upper, D lower, F front,
+      B back, L left, R right. With ' it turns counter-clockwise, with 2 by half
+      a turn. Keep white on top and green in front all the way.
+    </p>
   </body>
 </html>
