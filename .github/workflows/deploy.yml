@@ -29,7 +29,7 @@ jobs:
           rustup target add wasm32-unknown-unknown
 
       - name: Run native tests
-        run: cargo test --workspace --exclude app
+        run: cargo test --workspace
 
       - name: Install Trunk
         run: |

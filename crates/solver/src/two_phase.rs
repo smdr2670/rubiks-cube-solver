@@ -220,7 +220,9 @@ impl Search<'_> {
             match self.phase2(start, depth) {
                 ControlFlow::Continue(()) => {}
                 ControlFlow::Break(StopReason::Solved) => break,
-                out_of_effort @ ControlFlow::Break(StopReason::OutOfEffort) => return out_of_effort,
+                out_of_effort @ ControlFlow::Break(StopReason::OutOfEffort) => {
+                    return out_of_effort;
+                }
             }
         }
         ControlFlow::Continue(())
